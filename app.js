@@ -6,7 +6,7 @@
   var CONF = { confirmed: 'Confirmed', probable: 'Probable', conflict: 'Open flag', chart: 'Chart only' };
   var RING = { confirmed: '#3F7D4E', probable: '#B8862B', conflict: '#A8432F', chart: '#8F8677' };
   var RULE = '#CDB892', BRANCH = '#8B6B47', INK2 = '#6B5B45';
-  var GEN_J = ['Jeff', "Parents' sides", 'Grandparents', 'Great-grandparents', '2nd great-grandparents', '3rd great-grandparents'];
+  var GEN_J = ['Jeff', 'Parents', 'Grandparents', 'Great-grandparents', '2nd great-grandparents', '3rd great-grandparents'];
   var GEN_P = ['', 'Parents', 'Grandparents', 'Great-grandparents', '2nd great-grandparents', '3rd great-grandparents'];
   var PADT = 34;
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -68,7 +68,12 @@
     var SW = G >= 5 ? 118 : 136, CW = G >= 5 ? 106 : 118, RH = 180, S = Math.pow(2, G);
     var L = { nodes: [], W: S * SW + 40, H: PADT + G * RH + 200, SW: SW, CW: CW, RH: RH, S: S, G: G };
     function parentsOf(n) {
-      if (n.kind === 'root' && focus === 'jeff') return [{ id: 'f', kind: 'side' }, { id: 'm', kind: 'side' }];
+      if (n.kind === 'root' && focus === 'jeff') {
+        return [
+          P.c2 ? { id: 'c2', kind: 'person' } : { id: 'f', kind: 'side' },
+          P.c3 ? { id: 'c3', kind: 'person' } : { id: 'm', kind: 'side' }
+        ];
+      }
       if (n.kind === 'side') return SIDE[n.id].par.map(function (x) { return { id: x, kind: 'person' }; });
       var p = P[n.id];
       if (!p || !p.par) return [];
@@ -137,10 +142,10 @@
       }
       var p = P[n.id], nd = docsFor(n.id).length;
       var b = h('button', {
-        class: 'node pcard' + (state.sel === n.id ? ' on' : ''), 'data-id': n.id, 'aria-label': p.n + ', ' + p.y,
+        class: 'node pcard' + (state.sel === n.id ? ' on' : ''), 'data-id': n.id, 'aria-label': p.n + (p.y ? ', ' + p.y : ''),
         style: 'left:' + (x - L.CW / 2) + 'px;top:' + y + 'px;width:' + L.CW + 'px;height:146px',
         onclick: function () { if (drag.moved > 6) return; openPerson(n.id); }
-      }, [medal(n.id, 62, p.c), h('span', { class: 'nm', text: p.n }), h('span', { class: 'yr', text: p.y }), nd ? h('span', { class: 'im', text: nd === 1 ? '1 image' : nd + ' images' }) : null]);
+      }, [medal(n.id, 62, p.living ? null : p.c), h('span', { class: 'nm', text: p.n }), p.y ? h('span', { class: 'yr', text: p.y }) : null, nd ? h('span', { class: 'im', text: nd === 1 ? '1 image' : nd + ' images' }) : null]);
       stage.appendChild(b);
     });
     fit();
@@ -204,7 +209,7 @@
   });
   var findSel = $('#find');
   ALL_IDS.slice().sort(function (a, b) { return P[a].n.localeCompare(P[b].n); }).forEach(function (id) {
-    findSel.appendChild(h('option', { value: id, text: P[id].n + ' (' + P[id].y + ')' }));
+    findSel.appendChild(h('option', { value: id, text: P[id].y ? P[id].n + ' (' + P[id].y + ')' : P[id].n }));
   });
   findSel.onchange = function () { if (findSel.value) { openPerson(findSel.value); findSel.value = ''; } };
 
@@ -222,6 +227,23 @@
     Array.prototype.forEach.call(stage.querySelectorAll('.pcard'), function (b) { b.classList.toggle('on', b.getAttribute('data-id') === id); });
     var p = P[id], pd = docsFor(id);
     var kids = ALL_IDS.filter(function (x) { return (P[x].par || []).indexOf(id) >= 0; });
+    dbody.innerHTML = '';
+    if (p.living) {
+      dbody.appendChild(h('div', { class: 'dhead' }, [medal(id, 96, null), h('div', { style: 'min-width:0' }, [
+        h('h3', { text: p.n }), h('div', { class: 'y', text: 'Personal details are not shown' })])]));
+      var actsL = h('div', { class: 'acts' });
+      if (p.par) actsL.appendChild(h('button', { class: 'btn primary', text: "Show this person's ancestors", onclick: function () { state.focus = id; $('#zhome').hidden = false; setView('tree'); renderTree(); closeDrawer(); vp.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }));
+      actsL.appendChild(h('button', { class: 'btn', text: 'Close', onclick: closeDrawer }));
+      dbody.appendChild(actsL);
+      var dlL = h('dl', { class: 'props' });
+      function propL(k, v) { dlL.appendChild(h('dt', { text: k })); dlL.appendChild(h('dd', null, [v])); }
+      if (p.sp && P[p.sp]) propL('Spouse', relBtns([p.sp]));
+      if (p.par) propL('Parents', relBtns(p.par));
+      dbody.appendChild(dlL);
+      drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); scrim.hidden = false; drawer.scrollTop = 0;
+      setHash('p=' + id);
+      return;
+    }
     dbody.innerHTML = '';
     dbody.appendChild(h('div', { class: 'dhead' }, [medal(id, 96, p.c), h('div', { style: 'min-width:0' }, [
       h('h3', { text: p.n }), h('div', { class: 'y', text: p.y }),
@@ -342,7 +364,7 @@
     var a = $('#about');
     [
       'This is a working family tree built from a family binder, public records on FamilySearch and Find a Grave, and a few cemetery and county web pages. Every fact on a person\'s page names its source. Where the records disagree, the page says so and shows an open question instead of picking quietly.',
-      'Only people who have died are shown, and no living relatives appear. Nobody\'s contact details are here.',
+      'People who have died are shown with the records found for them. Living relatives are left off, except that one living parent is named on the tree, with no dates or other personal details. Nobody\'s contact details are here.',
       'The ring on each card shows how firm the facts are: Confirmed (a record or two agree), Probable (a record points that way), Open flag (records conflict), and Chart only (the date comes from the binder chart alone and has not been checked).',
       'Several lines are chart-only farther back, so treat the oldest generations as leads, not conclusions. The binder\'s John Curtis Cheney line, for example, runs back to a chart of Cheneys in Massachusetts, but the link to the Mississippi Cheneys is not proven.',
       'Not yet seen: binder charts 4 to 9, most of the Estes pension pages, and the second page of the Satterwhite will. The FamilySearch records are mostly index pages; only a few original images have been read. The typed ancestor charts themselves are not reproduced here.',
