@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>The Cheney family tree</title>
+<meta name="description" content="A private family history project.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='52'%3E%F0%9F%8C%B3%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>The Cheney family tree</h1>
+    <p class="sub">Deceased ancestors, with the photos, documents and records found for each person. A family history project by Jeff Cheney. <span class="stamp">Work in progress, updated Dec 3, 2026</span></p>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" data-view="tree" class="on">Tree</button>
+      <button role="tab" data-view="docs">Documents <span class="count" id="c-docs"></span></button>
+      <button role="tab" data-view="map">Places</button>
+      <button role="tab" data-view="flags">Open questions <span class="count" id="c-flags"></span></button>
+      <button role="tab" data-view="about">About</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="view-tree" class="view">
+    <div class="toolbar">
+      <div class="seg" id="gens" role="group" aria-label="Generations">
+        <button data-g="3">3 generations</button><button data-g="4" class="on">4</button><button data-g="5">5</button>
+      </div>
+      <button class="btn" id="zin" aria-label="Zoom in">+</button>
+      <button class="btn" id="zout" aria-label="Zoom out">&minus;</button>
+      <button class="btn" id="zfit">Fit</button>
+      <button class="btn primary" id="zhome" hidden>Back to the full tree</button>
+      <label class="find"><span class="sr">Find a person</span>
+        <select id="find"><option value="">Find a person&hellip;</option></select>
+      </label>
+    </div>
+    <div class="legend" id="legend"></div>
+    <p class="hint">Drag to move, scroll or pinch to zoom. Tap a card to open that person.</p>
+    <div id="vp" class="vp" tabindex="0" aria-label="Family tree. Drag to pan.">
+      <div id="stage" class="stage"></div>
+    </div>
+  </section>
+
+  <section id="view-docs" class="view" hidden>
+    <h2>Documents</h2>
+    <p class="cap">Portraits first, then binder documents, then FamilySearch record pages. Tap any one to read it full size; many hold several pages.</p>
+    <div class="chips" id="docfilter"></div>
+    <div class="grid" id="docgrid"></div>
+  </section>
+
+  <section id="view-map" class="view" hidden>
+    <h2>Where the families lived</h2>
+    <p class="cap">Each line joins the states its records name, in order. Dashed legs rest on the binder charts alone. Pick a line to see its stops and people.</p>
+    <div class="chips" id="linechips"></div>
+    <div id="map" class="map" role="img" aria-label="Map of the states each family line passed through"></div>
+    <div id="mapinfo" class="mapinfo"></div>
+  </section>
+
+  <section id="view-flags" class="view" hidden>
+    <h2>Open questions</h2>
+    <p class="cap">Every unresolved date, name or link, by person. Tap a name to open that person.</p>
+    <div id="flaglist" class="flaglist"></div>
+  </section>
+
+  <section id="view-about" class="view" hidden>
+    <h2>About this tree</h2>
+    <div class="prose" id="about"></div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p>Made with Grok Bot for Jeff Cheney. Only deceased people appear. Every fact names its source; the ring on a card shows how firm it is. Photos and documents are scans from the family binder and pages from FamilySearch. This page is unlisted and asks search engines not to index it.</p>
+</footer>
+
+<aside id="drawer" class="drawer" aria-hidden="true" aria-label="Person details">
+  <button class="x" id="dclose" aria-label="Close">&times;</button>
+  <div id="dbody"></div>
+</aside>
+<div id="scrim" class="scrim" hidden></div>
+
+<div id="lb" class="lb" hidden role="dialog" aria-modal="true" aria-label="Document viewer">
+  <div class="lbbar">
+    <div class="lbtitle" id="lbtitle"></div>
+    <button class="btn" id="lbclose">Close</button>
+  </div>
+  <div class="lbimg" id="lbimg"></div>
+  <div class="lbfoot">
+    <div class="lbnav">
+      <button class="btn" id="lbprev">&lsaquo; Previous</button>
+      <span id="lbpos"></span>
+      <button class="btn" id="lbnext">Next &rsaquo;</button>
+      <a class="btn" id="lbfull" target="_blank" rel="noopener noreferrer">Open full size</a>
+    </div>
+    <div class="lbcap" id="lbcap"></div>
+    <div class="lbppl" id="lbppl"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
